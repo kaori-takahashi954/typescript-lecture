@@ -136,7 +136,7 @@ export class Calculator {
       this.state = CalcState.InputtingSecond;
       //演算子入力後は状態をInputtingSecond
 
-      this.buffer.append(value.toString());
+      this.buffer.pushDigit(value);
       const text = this.buffer.getText();
       this.secondText = text;
       this.screen.render(text);
@@ -219,6 +219,7 @@ export class Calculator {
     //二つ目の数値を入力中はhandleDigitが再び動作し、
     //this.state === CalcState.OperatorEntered のとき、
     //this.buffer.clear() が呼ばれてバッファが空になるからこれで二つ目の数値だけを取得できる
+
     const secondNumber = Number(text);
     //getText()はstring型なので数値へ変換
 
@@ -394,8 +395,6 @@ if (displayElement) {
 
 //先生に指摘されたところ
 
-//クリアで初期状態の0に戻る
-//小数点を含めず８桁入力できるように
 //-数値入力後クリアで次の数値入力するとーから表示される
 //二個目の数値が８桁制限になってない
 //クリエイトブランチで修正=>コミット=>プッシュ=>プルリクエスト
