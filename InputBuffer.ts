@@ -70,7 +70,7 @@ export class InputBuffer {
   //今入力されている文字が0文字かどうかのチェック
 
   public clear(): void {
-    this.value = "";
+    this.value = "0";
   }
 
   public append(value: string): void {
