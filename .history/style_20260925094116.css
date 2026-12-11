@@ -1,0 +1,293 @@
+body {
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.alarm {
+  background-color: black;
+  width: 800px;
+  height: 500px;
+}
+.top-screen {
+  border-bottom: 1px white solid;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 800px;
+  height: 80px;
+}
+
+.two-functions-tuggle-buttons {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  border: solid 1px white;
+  border-radius: 10px;
+  width: 300px;
+  height: 50px;
+}
+
+.total-main {
+  display: flex;
+  flex-direction: column;
+}
+.main-screen {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/*ここにメモのコードを挿入*/
+
+#timer,
+#alarm {
+  background-color: black;
+  color: white;
+  border-radius: 10px;
+  width: 120px;
+  height: 30px;
+}
+
+#timer.active,
+#alarm.active {
+  background-color: black;
+  border-color: yellow;
+  color: white;
+  border-radius: 10px;
+} /*TSでactiveがついた時の見た目　
+TSで状況によってactiveクラスをつけり外したりを書く*/
+
+.time-counter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 100px;
+  background-color: black;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 20px;
+  width: 150px;
+  height: 200px;
+}
+
+.hours,
+.minutes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  height: 150px;
+  overflow-y: scroll;
+}
+
+.total-main.alarm-drumroll-active .time-counter {
+  display: flex;
+}
+/*ドラムルールが表示されてる時は文字盤を表示*/
+.total-main:not(.alarm-drumroll-active) .time-counter {
+  display: none;
+}
+/*ドラムルールが表示されてない時は文字盤を非表示*/
+
+.total-main.alarm-drumroll-active .time-display2 {
+  display: none;
+}
+/* ドラムロールが表示されてる時は初期値00：00は日表示 */
+
+.total-main:not(.alarm-drumroll-active) .time-display2 {
+  display: flex;
+  /*ドラムロールが非表示の時は初期値00：00は表示*/
+}
+
+#set-button {
+  width: 100px;
+  height: 30px;
+  border-radius: 10px;
+  margin: 10px;
+  border: solid 1px white;
+  color: white;
+  background-color: gray;
+}
+
+.registered-alarm {
+  width: 800px;
+  height: 25px;
+  border-top: solid white 1px;
+  border-bottom: solid white 1px;
+  margin: 10px 0;
+}
+
+.time-display {
+  width: 150px;
+  height: 40px;
+  border: solid white 1px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 20px;
+  letter-spacing: 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 50px;
+}
+
+.time-display2 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  /*.hiddenに対して親要素にすることで条件に合ったポップアップを
+  time-display2に被せて表示*/
+}
+.notation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 100px;
+}
+
+.register1,
+.register2,
+.register3,
+.register4,
+.register5 {
+  display: flex;
+  margin: 10px;
+  gap: 10px;
+  align-items: center;
+}
+
+.registered-time1,
+.registered-time2,
+.registered-time3,
+.registered-time4,
+.registered-time5 {
+  width: 120px;
+  height: 30px;
+  border: solid 1px yellow;
+  border-radius: 10px;
+  color: white;
+  background-color: black;
+}
+.alarm-list {
+  display: flex;
+}
+
+/*ーーーーーートグルスイッチーーーーー*/
+/* 元のチェックボックスを隠す */
+.toggle-checkbox {
+  display: none;
+}
+
+/* スイッチの土台（背景） */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  /*inline-block=labelタグはインライン要素（文字のような）なので
+  高さや幅を設定できないため、ブロック化して設定してる*/
+  width: 50px;
+  height: 26px;
+  background-color: #ccc;
+  border-radius: 13px;
+  cursor: pointer;
+  /*cursor: pointer;=カーソルを人差し指マークに変える*/
+  transition: background-color 0.3s ease;
+  /*0.3s=0.3秒かけて、ease=滑らかに背景色が変わる
+  どのように変わるかは別記載*/
+}
+
+/* スイッチの丸いつまみ */
+.toggle-switch::after
+/*::after=HTMLで新しいタグを描かずに
+CSSだけで指定した要素の後ろにデザイン用の要素を1つ追加する*/ {
+  content: "";
+  /*content: "";=文字なし（空）の要素*/
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s ease;
+  /*transform=位置、サイズ、回転など変形、移動させる命令
+  どのように変わるかは別記載*/
+}
+
+/* チェック時の土台の色（オン状態） */
+.toggle-checkbox:checked + .toggle-switch {
+  background-color: yellow;
+}
+/*:checked=チェックボックスがオンになってる時（決まった命令文）
++=toggle-checkbox(input)のすぐ後ろにあるtoggle-switch(label)
+の色を黄色に変える*/
+
+/* チェック時のつまみの移動 */
+.toggle-checkbox:checked + .toggle-switch::after {
+  transform: translateX(24px);
+  /*translateX(24px)=横に右へ24px動かす*/
+}
+.toggle-checkbox:checked + .toggle-switch::before
+/*before=HTMLを書き足さずにデザインを追加（ONの表示を追加）
+今回のように同じボタン状に追加するならbefore,afterどちらを使ってもいいが
+1回づつしか使えない*/ {
+  content: "ON";
+  color: black;
+  padding: 1px;
+  font-size: 13px;
+}
+
+#alarm-deleat-button1,
+#alarm-deleat-button2,
+#alarm-deleat-button3,
+#alarm-deleat-button4,
+#alarm-deleat-button5 {
+  border: none;
+  background-color: transparent;
+}
+
+#alarm-deleat-button1 .fa-trash,
+#alarm-deleat-button2 .fa-trash,
+#alarm-deleat-button3 .fa-trash,
+#alarm-deleat-button4 .fa-trash,
+#alarm-deleat-button5 .fa-trash {
+  color: lightgray;
+  font-size: 1.5em;
+}
+
+.upper-limit-popup,
+.duplication-popup {
+  width: 400px;
+  height: 120px;
+  background-color: lightyellow;
+  color: black;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+#upper-limit-ok-button,
+#duplication-ok-button {
+  width: 100px;
+  height: 30px;
+  margin: 10px;
+  padding: 3px 5px;
+  border-radius: 10px;
+  background-color: lightgreen;
+  color: white;
+  border: solid 1px white;
+}
+.hidden {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  position: absolute;
+  top: 150px;
+  /*time-display2に対して子要素とすることで
+  条件に合ったポップアップをtimedisplay2に被せて表示*/
+}
