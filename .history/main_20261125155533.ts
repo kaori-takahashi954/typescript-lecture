@@ -1,0 +1,278 @@
+import { DomDisplay } from "./DomDisplay";
+import { NumberFormatter } from "./NumberFormatter";
+import { InputBuffer } from "./InputBuffer";
+import { DivisionByZeroError } from "./DivisionByZeroError";
+import { Config } from "./Config";
+import { KeyMapper } from "./KeyMapper";
+import { Evaluator } from "./Evaluator";
+
+const displayElement = document.getElementById("display");
+
+export const Operation = {
+  Add: "Add",
+  Subtract: "Subtract",
+  Multiply: "Multiply",
+  Divide: "Divide",
+} as const;
+//as const=Operationというオブジェクトを作り、その中身を固定の定数であると定義してる
+//as const Operationを型定義と値両方で使えるようにする
+//EvaluatorでOperation.Addのように値としても使うから
+//Add:'Add'　1番目のAdd=key名　コードの中で Operation.Add と呼び出すための名前
+// 2番目のAdd=文字列（キーにラベルをつけてわかりやすくしてるようなイメージ、命令の定型文ではない）
+
+export type Operation = (typeof Operation)[keyof typeof Operation];
+//上のOprerationというオブジェクトはtypeof Operation[keyof typeof Operation];
+//という値のパターンだと定義
+//typeof Operation[keyof typeof Operation];=Operationオブジェクトのキーを指定して値を取得
+//typeof Operation=Operationというオブジェクトの型を取り出す
+//keyof typeof Operation=Operationオブジェクトのキーを取得
+
+//Operationと同じくオブジェクトと型をas　constを使って分けて書く
+export const CalcState = {
+  Ready: "Ready",
+  InputtingFirst: "InputtingFirst",
+  OperatorEntered: "OperatorEntered",
+  InputtingSecond: "InputtingSecond",
+  ResultShown: "ResultShown",
+  Error: "Error",
+} as const;
+
+export type CalcState = (typeof CalcState)[keyof typeof CalcState];
+
+export type KeyToken =
+  | { kind: "digit"; value: number }
+  | { kind: "decimal" }
+  | { kind: "op"; value: Operation }
+  | { kind: "equal" }
+  | { kind: "clear" };
+//ユニオン型　type〇〇={}|{}|...でオブジェクトをつなげる　valueがないオブジェクトもあってもいい
+//kind,valueは用語ではなく任意
+//kindに" "がついてるのはタグづけの為（digitという文字列を受け取る意ではない)
+
+export class Calculator {
+  private readonly screen: DomDisplay;
+  private readonly formatter: NumberFormatter;
+  private readonly evaluator: Evaluator;
+  private readonly buffer: InputBuffer;
+  private readonly keyMapper: KeyMapper;
+
+  private state: CalcState = CalcState.Ready;
+  private left: number | null = null;
+  private operator: Operation | null = null;
+
+  constructor(
+    screen: DomDisplay,
+    config: Config = new Config(),
+    formatter = new NumberFormatter(config),
+    evaluator: Evaluator = new Evaluator(),
+    buffer: InputBuffer = new InputBuffer(config),
+    keyMapper: KeyMapper = new KeyMapper(),
+  ) {
+    //screen に new をつけないのは、
+    // screen は「新しくモノ（インスタンス）を作るもの」ではなく、
+    // 「すでに作られた画面（オブジェクト）を受け取る窓口」だから
+
+    //NumberFormatterでもInputBufferでも桁数制限をしてるのは
+    //NumberFormatterが計算結果の桁数制限を扱い、
+    //InputBufferが入力値の桁数制限を扱うため
+    this.screen = screen;
+    this.formatter = formatter;
+    this.evaluator = evaluator;
+    this.buffer = buffer;
+    this.keyMapper = keyMapper;
+  }
+
+  private handleDigit(value: number): void {
+    if (!this.state) {
+      return;
+    }
+    if (
+      this.state === CalcState.Ready ||
+      this.state === CalcState.InputtingFirst
+    ) {
+      this.state = CalcState.InputtingFirst;
+      this.buffer.pushDigit(value);
+      const text = this.buffer.getText();
+      this.screen.render(text);
+    }
+    //初期状態か一つ目の数値入力時は入力された値をディスプレイに表示
+    if (
+      this.state === CalcState.OperatorEntered ||
+      this.state === CalcState.InputtingSecond
+    ) {
+      if (!this.operator) {
+        return;
+      }
+      if (this.state === CalcState.OperatorEntered) {
+        this.buffer.clear(); //二つ目の数値入力のためバッファをクリア
+      }
+      this.state = CalcState.InputtingSecond;
+      //演算子入力後は状態をInputtingSecondに
+
+      this.buffer.append(value.toString());
+      const text = this.buffer.getText();
+      this.screen.render(text);
+      //二つ目の数値をディスプレイに表示
+    }
+  }
+  //append=InputBufferの追加するメソッド
+  //入力中の場所(buffer)に新しい入力値を文字列化して追加(例：1と入力済みで新たに2と押す場合12にする)
+  //text=入力された文字列を取得　getTextに()がつくのは取得しにいくという動作を伴うため
+  //this.screen.render(text);=screenでDomDisplayを実行し、ディスプレイ表示をする
+  //if(this.state===CalcState.Ready||this.state===CalcState.InputtingFirst)
+  //=>計算機の状態が初期状態や一つ目の数値入力中だったらそれを表示する
+
+  private handleDecimalPoint(): void {
+    this.buffer.pushDecimal();
+    const text = this.buffer.getText();
+    this.screen.render(text);
+  }
+  //引数が空かっこなのはkeyTokenのdecimalにはValueがないから
+  //小数点一択だから直接"."と書く　数字や演算子などどれが入るかわからない場合はvalueという箱を用意
+
+  private handleOperator(value: Operation): void {
+    if (
+      this.state === CalcState.Ready ||
+      this.state === CalcState.InputtingFirst
+    ) {
+      const text = this.buffer.getText();
+      //状態を演算子入力後にする前にテキストを呼び出してるので
+      //呼び出したテキストには演算子は含まれてない
+
+      this.left = Number(text);
+
+      //一つ目の数値をleftへ移動
+      //Number()にする理由
+      // append(文字列を生成する)を持ったhandleDigitを経由してるから
+    }
+
+    this.operator = value;
+    this.state = CalcState.OperatorEntered;
+
+    const symbol = this.keyMapper.getOperatorSymbol(value);
+    const leftText = this.left !== null ? this.left.toString() : "";
+    //?=　　？の左側の条件に合えば：の左側の処理、合わなければ右側の処理
+    this.screen.render(`${leftText}${symbol}`);
+  }
+  //.append(value)=valueは入ってきた演算子を入れる箱　何が入ってきたかはKeyMapperを導入して書く
+
+  private handleEqual(): void {
+    const text = this.buffer.getText();
+    //二つ目の数値を取得
+    const secondNumber = Number(text);
+    //getText()はstring型なので数値へ変換
+
+    if (this.left === null || this.operator === null) {
+      return;
+    }
+    //leftとoperatorを最初にnullかもしれないと定義しているため
+    //handleEqualに進んでるからにはnullではないが定義しないとエラーになる
+
+    const result = this.evaluator.compute(
+      this.left,
+      this.operator,
+      secondNumber,
+    );
+    //計算する
+    const formatted = this.formatter.formatForDisplay(result);
+    //NumberFormatterクラスの文字整形メソッドformatForDisplayで計算結果を整形
+    this.screen.render(formatted);
+    this.state = CalcState.ResultShown;
+    //状態を計算後にする
+  }
+
+  private handleClear(): void {
+    this.buffer.clear();
+    this.left = null;
+    this.operator = null;
+    //bufferはInputBufferのインスタンス（オブジェクト）だからInputBufferのclearメソッドを使える
+    //leftやoperatorは数値や演算子を入れる変数（箱）なのでclearは使わずnull(何もない)を代入
+    this.state = CalcState.Ready;
+    const text = this.buffer.getText();
+    this.screen.render(text);
+  }
+
+  //入力値ごとの処理をhandleDigitなどで書いた後handleで
+  // 数値、小数点、演算子などで分けてスッキリ書く(でないと長くなる)
+  public handle(token: KeyToken): void {
+    switch (token.kind) {
+      case "digit":
+        this.handleDigit(token.value);
+        break;
+
+      case "decimal":
+        this.handleDecimalPoint();
+        break;
+      //dicimalにはvalueがないのでメソッドをよぶだけ
+
+      case "op":
+        this.handleOperator(token.value);
+        break;
+
+      case "equal":
+        this.handleEqual();
+        break;
+
+      case "clear":
+        this.handleClear();
+        break;
+    }
+  }
+}
+
+if (displayElement) {
+  const display = new DomDisplay(displayElement);
+  const calculator = new Calculator(display);
+  //DomDisplayを実装したdisplayをCalculatorに渡し、
+  //入力値の処理タイミングを制御してディスプレイに表示できるようにする
+
+  const keyMapper = new KeyMapper();
+
+  //DOM要素取得
+  const buttonGrid = document.getElementById("button-grid");
+
+  if (buttonGrid) {
+    buttonGrid.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement;
+      if (target.tagName !== "BUTTON") {
+        return;
+      }
+      //"click"という(event)が発生した時=>以降の処理をする
+      //const target(変数名)を定義
+      //event(クリックというイベントの情報が詰まったオブジェクト、用語ではなく任意の名前)
+      // .target(イベントの起きた対象を表す用語)=クリックされた対象
+      //as HTMLElement=HTMLElementであると定義
+      //tagName=targetがHTMLのどの要素か大文字の名前で返す（”BUTTON＂など）
+      // ボタンエレメントが押されたのでなければ処理を終了
+
+      if (!target) {
+        return;
+      }
+
+      const token = keyMapper.resolve(target);
+      if (!token) {
+        return;
+      }
+      if (token) {
+        calculator.handle(token);
+      }
+    });
+  }
+
+  const submitButton = document.querySelector(".submit-btn");
+  //classからDOM要素を取得するときはquerySelectorかquerySelectorAll
+  //getElementByIdの時はIDだと宣言してるので＃は不要
+  //クラスからDOM取得する際は「.」を書く
+  if (submitButton) {
+    submitButton.addEventListener("click", () => {
+      calculator.handle({ kind: "equal" });
+    });
+  }
+}
+//()がからなのは受け取る値がないから
+//どのボタンが押されたかの判定が必要ない(HTMLで=ボタンだけ別枠で書いてるから)
+
+//次回　main.tsやDomdisplayを読み直して落とし込む
+// DvisionErrorを書く
+//演算子を続けて入力で上書き機能をhandleOperstorに書く
+//geminiの修正ポイント

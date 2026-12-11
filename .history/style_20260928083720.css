@@ -1,0 +1,362 @@
+body {
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.app {
+  background-color: black;
+  width: 800px;
+  height: 450px;
+}
+
+.alarm {
+  background-color: black;
+  width: 800px;
+  height: 450px;
+  position: relative;
+}
+.top-screen {
+  border-bottom: 1px white solid;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 800px;
+  height: 80px;
+}
+
+.two-functions-tuggle-buttons {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  border: solid 1px white;
+  border-radius: 10px;
+  width: 300px;
+  height: 50px;
+}
+
+.total-main {
+  display: flex;
+  flex-direction: column;
+}
+.main-screen {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/*ここにメモのコードを挿入*/
+
+#timer,
+#alarm {
+  background-color: black;
+  color: white;
+  border-radius: 10px;
+  width: 120px;
+  height: 30px;
+}
+
+#timer.active {
+  background-color: black;
+  border-color: rgb(241, 4, 186);
+  color: white;
+  border-radius: 10px;
+}
+#alarm.active {
+  background-color: black;
+  border-color: yellow;
+  color: white;
+  border-radius: 10px;
+} /*TSでactiveクラスがついた時の見た目　
+TSで状況によってactiveクラスをつけり外したりを書く
+HTMLにはクラスを書かなくていい
+（クリックされた時だけの見た目の定義だから）*/
+
+.time-counter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 100px;
+  background-color: black;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 20px;
+  width: 150px;
+  height: 200px;
+  position: relative;
+}
+/*position: relative;
+=選択された時間を上下線で囲うクラスをabusoluteでつけるため
+ドラムロールをスクロールしても固定する為、positionで指定する*/
+
+.time-counter::before,.time-counter::after
+/*beforeとafterをまとめて書いてる(共通事項）　要素を2つ追加（上下線）*/ {
+  content: ""; /*beforeとafterには必ずcontentが必要で今回は空にする為*/
+  position: absolute;
+  left: 0; /*左寄せ*/
+  width: 100%; /*ドラムロールと同じ幅*/
+  height: 1px; /*線にするため1px*/
+  background-color: white; /*線の色*/
+  pointer-events: none; /*ユーザーが線をクリックしても無反応*/
+}
+
+.time-counter::before {
+  top: 50%; /*親要素の高さの50％に配置*/
+  transform: translateY(-15px);
+  /*transform=変形移動回転などの変化を指定
+    translateY=縦方向に移動
+    (-15px)=親要素の50％の高さから上に15px移動*/
+}
+
+.time-counter::after {
+  top: 50%;
+  transform: translateY(15px);
+  /*(15px)=下に15px移動*/
+}
+
+.hours,
+.minutes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  height: 150px;
+  overflow-y: scroll;
+}
+
+.total-main.alarm-drumroll-active .time-counter {
+  display: flex;
+}
+/*ドラムルールが表示されてる時は文字盤を表示*/
+.total-main:not(.alarm-drumroll-active) .time-counter {
+  display: none;
+}
+/*ドラムルールが表示されてない時は文字盤を非表示*/
+
+.total-main.alarm-drumroll-active .time-display2 {
+  display: none;
+}
+/* ドラムロールが表示されてる時は初期値00：00は日表示 */
+
+.total-main:not(.alarm-drumroll-active) .time-display2 {
+  display: flex;
+  /*ドラムロールが非表示の時は初期値00：00は表示*/
+}
+
+#set-button {
+  width: 100px;
+  height: 30px;
+  border-radius: 10px;
+  margin: 10px;
+  border: solid 1px white;
+  color: white;
+  background-color: gray;
+}
+
+.registered-alarm {
+  width: 800px;
+  height: 25px;
+  border-top: solid white 1px;
+  border-bottom: solid white 1px;
+  margin: 10px 0;
+  padding: 0 50px;
+}
+
+.time-display {
+  width: 150px;
+  height: 40px;
+  border: solid white 1px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 20px;
+  letter-spacing: 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 50px;
+}
+
+.time-display2 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.upper-limit-popup,
+.duplication-popup,
+.bell-popup {
+  width: 400px;
+  height: 120px;
+  background-color: lightyellow;
+  color: black;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+#upper-limit-ok-button,
+#duplication-ok-button,
+#alarm-stop {
+  width: 100px;
+  height: 30px;
+  margin: 10px;
+  padding: 3px 5px;
+  border-radius: 10px;
+  background-color: lightgreen;
+  color: white;
+  border: solid 1px white;
+}
+#bellmark {
+  font-size: 2em;
+}
+.hidden {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+} /*top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);は
+  親要素(alarm)の高さと幅の50％の高さ、幅に
+  子要素を配置する際の書き方*/
+
+.hidden.active {
+  display: flex;
+}
+/*.hidden.active=hiddenクラスが表示されてる時の見た目
+をactiveクラスを追加して表現してる
+（.hiddenだけだとdisplay:noneになってるので非表示）
+TSでactiveのつけ外し条件を書く*/
+
+.notation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 100px;
+}
+
+.register1,
+.register2,
+.register3,
+.register4,
+.register5 {
+  display: flex;
+  margin: 10px;
+  gap: 10px;
+  align-items: center;
+}
+
+.registered-time1,
+.registered-time2,
+.registered-time3,
+.registered-time4,
+.registered-time5 {
+  width: 120px;
+  height: 30px;
+  border: solid 1px yellow;
+  border-radius: 10px;
+  color: white;
+  background-color: black;
+  text-align: center;
+  font-size: 10px;
+}
+.alarm-list {
+  display: flex;
+  margin: 0 50px;
+}
+
+/*ーーーーーートグルスイッチーーーーー*/
+/* 元のチェックボックスを隠す */
+.toggle-checkbox {
+  display: none;
+}
+
+/* スイッチの土台（背景） */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  /*inline-block=labelタグはインライン要素（文字のような）なので
+  高さや幅を設定できないため、ブロック化して設定してる*/
+  width: 50px;
+  height: 26px;
+  background-color: #ccc;
+  border-radius: 13px;
+  cursor: pointer;
+  /*cursor: pointer;=カーソルを人差し指マークに変える*/
+  transition: background-color 0.3s ease;
+  /*0.3s=0.3秒かけて、ease=滑らかに背景色が変わる
+  どのように変わるかは別記載*/
+}
+
+/* スイッチの丸いつまみ */
+.toggle-switch::after
+/*::after=HTMLで新しいタグを描かずに
+CSSだけで指定した要素の後ろにデザイン用の要素を1つ追加する*/ {
+  content: "";
+  /*content: "";=文字なし（空）の要素*/
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s ease;
+  /*transform=位置、サイズ、回転など変形、移動させる命令
+  どのように変わるかは別記載*/
+}
+
+/* チェック時の土台の色（オン状態） */
+.toggle-checkbox:checked + .toggle-switch {
+  background-color: yellow;
+}
+/*:checked=チェックボックスがオンになってる時（決まった命令文）
++=toggle-checkbox(input)のすぐ後ろにあるtoggle-switch(label)
+の色を黄色に変える*/
+
+/* チェック時のつまみの移動 */
+.toggle-checkbox:checked + .toggle-switch::after {
+  transform: translateX(24px);
+  /*translateX(24px)=横に右へ24px動かす*/
+}
+.toggle-checkbox:checked + .toggle-switch::before
+/*before=HTMLを書き足さずにデザインを追加（ONの表示を追加）
+今回のように同じボタン状に追加するならbefore,afterどちらを使ってもいいが
+1回づつしか使えない*/ {
+  content: "ON";
+  color: black;
+  padding: 1px;
+  font-size: 13px;
+}
+
+#alarm-deleat-button1,
+#alarm-deleat-button2,
+#alarm-deleat-button3,
+#alarm-deleat-button4,
+#alarm-deleat-button5 {
+  border: none;
+  background-color: transparent;
+}
+
+#alarm-deleat-button1 .fa-trash,
+#alarm-deleat-button2 .fa-trash,
+#alarm-deleat-button3 .fa-trash,
+#alarm-deleat-button4 .fa-trash,
+#alarm-deleat-button5 .fa-trash {
+  color: lightgray;
+  font-size: 1.5em;
+}
+
+/*-----------------　タイマー　--------------------*/
+.timer {
+  display: none;
+}
