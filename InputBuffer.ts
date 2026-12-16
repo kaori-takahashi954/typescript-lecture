@@ -51,7 +51,8 @@ export class InputBuffer {
 
   public pushDigit(d: number): void {
     const digitStr = d.toString();
-    if (this.value.length >= this.maxDigits) {
+    const valueNum = this.value.replace(/[-\.]/g, "");
+    if (valueNum.length >= this.maxDigits) {
       return;
     }
     if (this.value === "0") {
@@ -65,12 +66,13 @@ export class InputBuffer {
   //8桁未満なら数字を追加する
 
   public isEmpty(): boolean {
-    return this.value.length === 0;
+    return this.value === "" || this.value === "0";
   }
   //今入力されている文字が0文字かどうかのチェック
+  //前return this.value.length===0;
 
   public clear(): void {
-    this.value = "";
+    this.value = "0";
   }
 
   public append(value: string): void {
