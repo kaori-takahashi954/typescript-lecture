@@ -189,10 +189,9 @@ export class Calculator {
 
     const symbol = this.keyMapper.getOperatorSymbol(value);
     //ディスプレイ表記用の演算子に変換　例：Operation.Add=>+
-    const leftText =
-      this.left !== null && this.left !== 0 ? this.left.toString() : "";
+    const leftText = this.left !== null ? this.left.toString() : "";
     //?=　　？の左側の条件に合えば：の左側の処理、合わなければ右側の処理
-    //leftがnullでも0でもなければディスプレイ用に文字化してnullか0だったら空文字を返す
+    //leftがnullでなければディスプレイ用に文字化してnullか0だったら空文字を返す
 
     this.screen.render(`${leftText}`);
     this.secondText = "";
@@ -284,7 +283,7 @@ export class Calculator {
     //secondTextはstring型なのでnull入れられないから空文字をセット
     this.history.clear();
     //履歴エリアをクリア
-
+    this.isNegative = false;
     this.state = CalcState.Ready;
     const text = this.buffer.getText();
     this.screen.render(text);
@@ -372,6 +371,7 @@ if (displayElement) {
 //どのボタンが押されたかの判定が必要ない(HTMLで=ボタンだけ別枠で書いてるから)
 
 //次回
+//指摘箇所修正完了、コミット、プッシュ、プルリクエストが正常にできないので、やり直す
 //もう一度よく読んで落とし込む
 //githubの使い方復習
 
@@ -380,22 +380,19 @@ if (displayElement) {
 
 //先生に聞くこと
 
-//3.1 Calculator（アプリケーション制御）
-//状態遷移と評価タイミングを司る中核。UI からの KeyToken を受け取り、
-// InputBuffer / left / operator を更新し、Evaluator で必要時に計算、
-// NumberFormatter で表示文字列を生成して IDisplay に描画を依頼。
-//とあるがIDisplayはインターフェースでDomDisplayに引き継いで使ったので
-// Domdisplayに描画を依頼する形になってもいい？
-
 //解決済み
 //0除算のエラーメッセージは決まってる？中間課題の仕様書にはエラーとなってるので
 //通常エラーと同じでエラーと表示すればいい？=>どちらも「エラー」でいい
 //初期状態ディスプレイ0かどうか=>0表示
 //丸め誤差は切り捨てでOK
+//3.1 Calculator（アプリケーション制御）
+//状態遷移と評価タイミングを司る中核。UI からの KeyToken を受け取り、
+// InputBuffer / left / operator を更新し、Evaluator で必要時に計算、
+// NumberFormatter で表示文字列を生成して IDisplay に描画を依頼。
+//とあるがIDisplayはインターフェースでDomDisplayに引き継いで使ったので
+// Domdisplayに描画を依頼する形になってもいい？=>OK
 
 //先生に指摘されたところ
 
-//-数値入力後クリアで次の数値入力するとーから表示される
-//二個目の数値が８桁制限になってない
 //クリエイトブランチで修正=>コミット=>プッシュ=>プルリクエスト
 //マージしないでURLを送る！

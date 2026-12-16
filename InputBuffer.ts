@@ -66,9 +66,10 @@ export class InputBuffer {
   //8桁未満なら数字を追加する
 
   public isEmpty(): boolean {
-    return this.value.length === 0;
+    return this.value === "" || this.value === "0";
   }
   //今入力されている文字が0文字かどうかのチェック
+  //前return this.value.length===0;
 
   public clear(): void {
     this.value = "0";
