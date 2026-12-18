@@ -285,8 +285,8 @@ export class Calculator {
     //履歴エリアをクリア
 
     this.state = CalcState.Ready;
-    const text = this.buffer.getText();
-    this.screen.render(text);
+
+    this.screen.render("0");
   }
 
   //入力値ごとの処理をhandleDigitなどで書いた後handleで
