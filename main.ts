@@ -236,6 +236,13 @@ export class Calculator {
       );
       //計算する
 
+      if (!Number.isFinite(result)) {
+        this.screen.renderError(this.config.getErrorMessage());
+        this.state = CalcState.Error;
+        return;
+      }
+      //無限大・NaN は最初に弾いてエラー表示＆終了
+
       if (this.formatter.fits(result)) //８桁以内であれば
       {
         const formatted = this.formatter.formatForDisplay(result);
@@ -274,6 +281,7 @@ export class Calculator {
 
   private handleClear(): void {
     this.buffer.clear();
+
     this.left = null;
     this.operator = null;
     //bufferはInputBufferのインスタンス（オブジェクト）だからInputBufferのclearメソッドを使える
@@ -285,8 +293,8 @@ export class Calculator {
     //履歴エリアをクリア
     this.isNegative = false;
     this.state = CalcState.Ready;
-    const text = this.buffer.getText();
-    this.screen.render(text);
+
+    this.screen.render("0");
   }
 
   //入力値ごとの処理をhandleDigitなどで書いた後handleで
@@ -371,13 +379,16 @@ if (displayElement) {
 //どのボタンが押されたかの判定が必要ない(HTMLで=ボタンだけ別枠で書いてるから)
 
 //次回
-//指摘箇所修正完了、コミット、プッシュ、プルリクエストが正常にできないので、やり直す
+//一度計算して出た答えに後続の計算を続けると結果がおかしくなる
 //もう一度よく読んで落とし込む
 //githubの使い方復習
-//丸め誤差切り捨て
 
 //注意点
 //URL提出した後指摘箇所修正時はgit-hubでイシューに変更点書く　クリエイトブランチで枝分かれさせ、どう変更したか見れるように
+//githubブランチ名日本語はダメ
+//mainはいろんなクラスを実行するところ　calculator、Operation,CalcState,KeyTokenは別ファイルに
+//クリエイトブランチしてから修正を書いて一つの修正ごとにプルリク
+//もしクリエイトブランチするの忘れて修正書いてしまったらメモに保存してvscode上では削除してプルリク作る
 
 //先生に聞くこと
 
@@ -394,6 +405,8 @@ if (displayElement) {
 // Domdisplayに描画を依頼する形になってもいい？=>OK
 
 //先生に指摘されたところ
+//githubのコメント通りに直す
 
 //クリエイトブランチで修正=>コミット=>プッシュ=>プルリクエスト
-//マージしないでURLを送る！
+//マージしないでURLを送る！  提出の仕方変わるかも？　プルリク送る前確認
+//コンバセーションで指摘見れる
