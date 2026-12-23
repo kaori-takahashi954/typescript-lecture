@@ -7,6 +7,7 @@ import { KeyMapper } from "./KeyMapper";
 import { Evaluator } from "./Evaluator";
 import { DivisionByZeroError } from "./DivisionByZeroError";
 import { Operation } from "./Operation";
+import { CalcState } from "./CalcState";
 
 export class Calculator {
   private readonly screen: DomDisplay;
