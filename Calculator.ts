@@ -8,6 +8,7 @@ import { Evaluator } from "./Evaluator";
 import { DivisionByZeroError } from "./DivisionByZeroError";
 import { Operation } from "./Operation";
 import { CalcState } from "./CalcState";
+import type { KeyToken } from "./KeyToken";
 
 export class Calculator {
   private readonly screen: DomDisplay;
