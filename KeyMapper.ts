@@ -4,7 +4,7 @@
 //「お、これは『7』のボタンだな」と分かれば対応する KeyToken.Digit7 などを返し、電卓のボタンに関係ない場所がクリックされていれば null を返します。
 
 import type { KeyToken } from "./main";
-import { Operation } from "./main";
+import { Operation } from "./Operation";
 
 export class KeyMapper {
   private keyMap: Map<string, KeyToken>;
