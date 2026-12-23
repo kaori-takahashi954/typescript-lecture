@@ -134,15 +134,16 @@ export class Calculator {
         this.buffer.clear(); //二つ目の数値入力のためバッファをクリア
       }
       this.state = CalcState.InputtingSecond;
-      //演算子入力後は状態をInputtingSecond
+      //演算子入力後は状態をInputtingSeconnd
 
-      this.buffer.append(value.toString());
+      this.buffer.pushDigit(value);
       const text = this.buffer.getText();
       this.secondText = text;
       this.screen.render(text);
       //二つ目の数値をディスプレイに表示
     }
   }
+
   //append=InputBufferの追加するメソッド
   //入力中の場所(buffer)に新しい入力値を文字列化して追加(例：1と入力済みで新たに2と押す場合12にする)
   //text=入力された文字列を取得　getTextに()がつくのは取得しにいくという動作を伴うため
@@ -371,9 +372,7 @@ if (displayElement) {
 //どのボタンが押されたかの判定が必要ない(HTMLで=ボタンだけ別枠で書いてるから)
 
 //次回
-//間違って作ったfeat/InputBuffer/clear/correctionのクリエイトブランチを消す
-//クリアで初期値0にするためhandleClearを変更しプルリクエストURLをメモした✅
-//今の各ファイルの状態をメモで保存し、vscodeの変更35を消す✅
+//
 //もう一度よく読んで落とし込む
 //githubの使い方復習
 
