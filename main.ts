@@ -283,7 +283,7 @@ export class Calculator {
     //secondTextはstring型なのでnull入れられないから空文字をセット
     this.history.clear();
     //履歴エリアをクリア
-
+    this.isNegative = false;
     this.state = CalcState.Ready;
 
     this.screen.render("0");
@@ -371,6 +371,9 @@ if (displayElement) {
 //どのボタンが押されたかの判定が必要ない(HTMLで=ボタンだけ別枠で書いてるから)
 
 //次回
+//間違って作ったfeat/InputBuffer/clear/correctionのクリエイトブランチを消す
+//クリアで初期値0にするためhandleClearを変更しプルリクエストURLをメモした✅
+//今の各ファイルの状態をメモで保存し、vscodeの変更35を消す✅
 //もう一度よく読んで落とし込む
 //githubの使い方復習
 
