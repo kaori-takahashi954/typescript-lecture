@@ -2,36 +2,9 @@ import { DomDisplay } from "./DomDisplay";
 import { DisplayHistory } from "./DisplayHistory";
 import { Calculator } from "./Calculator";
 import { KeyMapper } from "./KeyMapper";
-import { Operation } from "./Operation";
 
 const displayElement = document.getElementById("display-value");
 const historyElement = document.getElementById("display-history");
-
-//Operationと同じくオブジェクトと型をas　constを使って分けて書く
-export const CalcState = {
-  Ready: "Ready",
-  InputtingFirst: "InputtingFirst",
-  OperatorEntered: "OperatorEntered",
-  InputtingSecond: "InputtingSecond",
-  ResultShown: "ResultShown",
-  Error: "Error",
-} as const;
-
-export type CalcState = (typeof CalcState)[keyof typeof CalcState];
-
-export type KeyToken =
-  | { kind: "digit"; value: number }
-  | { kind: "decimal" }
-  | { kind: "op"; value: Operation }
-  | { kind: "equal" }
-  | { kind: "clear" };
-//ユニオン型　type〇〇={}|{}|...でオブジェクトをつなげる　valueがないオブジェクトもあってもいい
-//kind,valueは用語ではなく任意
-//kindに" "がついてるのはタグづけの為（digitという文字列を受け取る意ではない)
-
-//OperationやCalcStateはas constでKeyTokenはオブジェクトなのは
-//同じ形の決まった選択肢を並べる場合=>as const
-//パターンごとに持つ値や値の有無が違う場合=>オブジェクトのユニオン型
 
 if (displayElement) {
   const display = new DomDisplay(displayElement);
@@ -87,7 +60,7 @@ if (displayElement) {
 //どのボタンが押されたかの判定が必要ない(HTMLで=ボタンだけ別枠で書いてるから)
 
 //次回
-//Calculatorクラス、KeyToken,Operation,CalcStateを別ファィルに
+//丸め誤差切り捨て
 //後続計算がちゃんとできるように
 //もう一度よく読んで落とし込む
 //githubの使い方復習
