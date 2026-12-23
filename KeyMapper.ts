@@ -3,7 +3,7 @@
 //resolve は、その target が keyMap の中に登録されているかを調べます。
 //「お、これは『7』のボタンだな」と分かれば対応する KeyToken.Digit7 などを返し、電卓のボタンに関係ない場所がクリックされていれば null を返します。
 
-import type { KeyToken } from "./main";
+import type { KeyToken } from "./KeyToken";
 import { Operation } from "./Operation";
 
 export class KeyMapper {
