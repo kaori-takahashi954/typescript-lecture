@@ -9,6 +9,16 @@ export class NumberFormatter {
     this.config = config;
   }
 
+  public truncateDecimals(n: number, decimals = 10): number {
+    if (!Number.isFinite(n) || n === 0) {
+      return n;
+    }
+    const factor = 10 ** decimals;
+    // 1e-12 ぶんだけ余裕を足して、0.2999999999999999 側の誤差で落ちるのを防ぐ
+    const adjusted = n + Math.sign(n) * 1e-12;
+    return Math.trunc(adjusted * factor) / factor;
+  }
+
   public formatForDisplay(n: number): string {
     let num = n.toString();
     if (num.includes(".")) {
