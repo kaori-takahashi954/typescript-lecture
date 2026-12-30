@@ -48,7 +48,7 @@ export class NumberFormatter {
     if (this.fits(n)) {
       return n.toString();
     } else {
-      return n.toExponential(2);
+      return n.toExponential(7);
     }
   }
   //string toExponential()の戻り値はstringになる
