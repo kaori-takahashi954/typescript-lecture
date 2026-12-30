@@ -1,4 +1,4 @@
-import { Operation } from "./main";
+import { Operation } from "./Operation";
 import { DivisionByZeroError } from "./DivisionByZeroError";
 
 export class Evaluator {
