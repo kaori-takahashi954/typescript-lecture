@@ -136,7 +136,7 @@ export class Calculator {
       this.state = CalcState.InputtingSecond;
       //演算子入力後は状態をInputtingSecond
 
-      this.buffer.append(value.toString());
+      this.buffer.pushDigit(value);
       const text = this.buffer.getText();
       this.secondText = text;
       this.screen.render(text);
@@ -219,6 +219,7 @@ export class Calculator {
     //二つ目の数値を入力中はhandleDigitが再び動作し、
     //this.state === CalcState.OperatorEntered のとき、
     //this.buffer.clear() が呼ばれてバッファが空になるからこれで二つ目の数値だけを取得できる
+
     const secondNumber = Number(text);
     //getText()はstring型なので数値へ変換
 
@@ -378,7 +379,6 @@ if (displayElement) {
 //URL提出した後指摘箇所修正時はgit-hubでイシューに変更点書く　クリエイトブランチで枝分かれさせ、どう変更したか見れるように
 
 //先生に聞くこと
-//丸め誤差は指数表記か、切り捨てか
 
 //3.1 Calculator（アプリケーション制御）
 //状態遷移と評価タイミングを司る中核。UI からの KeyToken を受け取り、
@@ -391,3 +391,11 @@ if (displayElement) {
 //0除算のエラーメッセージは決まってる？中間課題の仕様書にはエラーとなってるので
 //通常エラーと同じでエラーと表示すればいい？=>どちらも「エラー」でいい
 //初期状態ディスプレイ0かどうか=>0表示
+//丸め誤差は切り捨てでOK
+
+//先生に指摘されたところ
+
+//-数値入力後クリアで次の数値入力するとーから表示される
+//二個目の数値が８桁制限になってない
+//クリエイトブランチで修正=>コミット=>プッシュ=>プルリクエスト
+//マージしないでURLを送る！
