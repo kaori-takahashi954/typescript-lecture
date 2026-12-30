@@ -125,6 +125,12 @@ export class Calculator {
       return;
     }
     //ー以外の演算子は数値入力前に押せない
+    if (this.state === CalcState.ResultShown) {
+      this.buffer.clear();
+
+      this.isNegative = false;
+    }
+    //1度目の計算終了後答えが表示されてる状態で演算子を押した場合
 
     if (
       this.state === CalcState.Ready ||
@@ -145,10 +151,9 @@ export class Calculator {
 
     const symbol = this.keyMapper.getOperatorSymbol(value);
     //ディスプレイ表記用の演算子に変換　例：Operation.Add=>+
-    const leftText =
-      this.left !== null && this.left !== 0 ? this.left.toString() : "";
+    const leftText = this.left !== null ? this.left.toString() : "";
     //?=　　？の左側の条件に合えば：の左側の処理、合わなければ右側の処理
-    //leftがnullでも0でもなければディスプレイ用に文字化してnullか0だったら空文字を返す
+    //leftがnullでなければディスプレイ用に文字化してnullか0だったら空文字を返す
 
     this.screen.render(`${leftText}`);
     this.secondText = "";
@@ -214,8 +219,9 @@ export class Calculator {
         );
       }
       //履歴エリアに表示
-
+      this.left = result;
       this.state = CalcState.ResultShown;
+
       //状態を計算後にする
     } catch (e) {
       if (e instanceof DivisionByZeroError) {
