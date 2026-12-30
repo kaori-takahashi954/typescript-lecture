@@ -51,7 +51,7 @@ export class InputBuffer {
 
   public pushDigit(d: number): void {
     const digitStr = d.toString();
-    if (this.value.length >= this.maxDigits) {
+    if (this.digitCount() >= this.maxDigits) {
       return;
     }
     if (this.value === "0") {
